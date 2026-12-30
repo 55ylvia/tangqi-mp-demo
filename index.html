@@ -95,41 +95,80 @@
     .stage-board {
       max-width: 1560px;
       margin: 0 auto;
-      padding: 24px 20px 48px;
+      padding: 24px 20px 56px;
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
-      gap: 28px;
+      grid-template-columns: repeat(auto-fill, minmax(410px, 1fr));
+      gap: 24px;
       justify-items: center;
     }
     .board-item {
+      width: 100%;
+      max-width: 420px;
+      border-radius: 26px;
+      border: 1px solid var(--border, #E5E1D8);
+      background: var(--card, #FFFFFF);
+      padding: 18px 18px 22px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
+      gap: 14px;
     }
     .board-caption {
       width: 375px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 12.5px;
+      font-size: 13px;
     }
 
-    /* 桌面手机画框（精准 375px 宽，与 v5 100% 像素一致） */
-    .phone-frame {
+    /* 恢复 v5 经典钛金属手机框 + 灵动岛（桌面端展示，真机自动剥离） */
+    .device-shell {
       width: 375px;
       height: 792px;
-      border-radius: 44px;
+      border-radius: 48px;
+      padding: 6px;
+      background: linear-gradient(145deg, #3c3833 0%, #1d1b18 48%, #34302b 100%);
+      box-shadow:
+        0 30px 64px -22px rgba(18, 14, 10, 0.44),
+        0 8px 20px -10px rgba(18, 14, 10, 0.22),
+        inset 0 1px 1px rgba(255, 255, 255, 0.22);
+      position: relative;
+      flex-shrink: 0;
+    }
+    .phone-frame {
+      width: 100%;
+      height: 100%;
+      border-radius: 42px;
       overflow: hidden;
       position: relative;
       display: flex;
       flex-direction: column;
-      box-shadow: 0 28px 66px -22px rgba(18, 14, 10, 0.36), 0 0 0 1px rgba(24, 22, 20, 0.08);
-      flex-shrink: 0;
     }
-    .phone-frame.board-card {
-      height: 740px;
-      border-radius: 36px;
+    .dynamic-island {
+      width: 84px;
+      height: 22px;
+      border-radius: 999px;
+      background: #100f0e;
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 40;
+      pointer-events: none;
+    }
+    .desk-status {
+      position: absolute;
+      top: 11px;
+      left: 24px;
+      right: 24px;
+      z-index: 38;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 600;
+      pointer-events: none;
+      opacity: 0.82;
     }
 
     .desk-sidebar {
@@ -174,20 +213,31 @@
 
     .mobile-ctrl-fab { display: none; }
 
-    /* ================= 真机模式（<= 767px）：彻底隐藏桌面壳，满屏 100dvh 零黑边零色差！ ================= */
+    /* ================= 真机模式（<= 767px）：彻底隐藏桌面壳与假手机框，满屏 100dvh 零黑边零色差！ ================= */
     @media (max-width: 767px) {
-      .desk-header, .desk-sidebar { display: none !important; }
+      .desk-header, .desk-sidebar, .dynamic-island, .desk-status { display: none !important; }
       .stage-single, .stage-board {
         padding: 0 !important;
         margin: 0 !important;
         display: block !important;
         max-width: none !important;
       }
+      .device-shell {
+        width: 100% !important;
+        height: 100dvh !important;
+        padding: 0 !important;
+        border-radius: 0 !important;
+        background: none !important;
+        box-shadow: none !important;
+      }
       .phone-frame {
         width: 100% !important;
         height: 100dvh !important;
         border-radius: 0 !important;
         box-shadow: none !important;
+      }
+      .safe-top {
+        padding-top: max(12px, env(safe-area-inset-top)) !important;
       }
       .mobile-ctrl-fab {
         display: flex;
@@ -246,9 +296,9 @@
     }
     .scroll-body::-webkit-scrollbar { display: none; }
 
-    /* 顶部安全区与微信原生胶囊模拟 */
+    /* 顶部安全区与微信原生胶囊模拟（桌面手机框内预留灵动岛高度） */
     .safe-top {
-      padding-top: max(12px, env(safe-area-inset-top));
+      padding-top: 38px;
       padding-left: 18px;
       padding-right: 18px;
       display: flex;
@@ -472,8 +522,8 @@
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
         <div class="seg-bar" id="bar-mode">
-          <button data-mode="single">单机深度交互</button>
-          <button data-mode="board">12 屏全流程画板总览</button>
+          <button data-mode="board">12 屏手机框总览</button>
+          <button data-mode="single">单机深度交互 + 扫码</button>
         </div>
         <div class="seg-bar" id="bar-skin">
           <button data-skin="p3">方案 3 纯白画廊</button>
@@ -630,7 +680,7 @@
     ];
 
     const state = {
-      mode: 'single',    // single | board
+      mode: 'board',     // board(桌面默认12台手机框平铺) | single(单机+扫码)
       skin: 'p3',        // p3 | p2 | p1
       persona: 'member', // member | guest
       screen: 'home',    // 12 screens
@@ -911,7 +961,7 @@
         return `
           <div class="scroll-body" style="padding-bottom:94px;">
             <div style="position:relative;height:386px;overflow:hidden;background:linear-gradient(175deg,${L.bg} 0%,${L.bg2} 100%);">
-              ${isBoard ? '' : `<canvas id="cv-hero-${uid}" width="750" height="772" style="position:absolute;inset:0;width:100%;height:100%;"></canvas>`}
+              <canvas id="cv-hero-${uid}" width="750" height="772" style="position:absolute;inset:0;width:100%;height:100%;"></canvas>
               <div style="position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(20,16,12,0.10) 0%,transparent 48%,rgba(242,238,231,0.38) 85%,#F2EEE7 100%);"></div>
               <div class="safe-top">
                 <span style="font-size:10.5px;padding:3px 10px;border-radius:999px;background:rgba(0,0,0,0.16);color:${L.ink};letter-spacing:0.1em;">宝安前海店</span>
@@ -994,7 +1044,7 @@
       return `
         <div class="scroll-body paper-grain" style="padding-bottom:32px;">
           <div style="position:relative;height:424px;overflow:hidden;background:linear-gradient(175deg,${L.bg} 0%,${L.bg2} 58%,#FAF8F4 100%);">
-            ${isBoard ? '' : `<canvas id="cv-hero-${uid}" width="750" height="848" style="position:absolute;inset:0;width:100%;height:100%;"></canvas>`}
+            <canvas id="cv-hero-${uid}" width="750" height="848" style="position:absolute;inset:0;width:100%;height:100%;"></canvas>
             <div style="position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(16,12,8,0.10) 0%,transparent 30%,rgba(250,248,244,0.28) 56%,rgba(250,248,244,0.82) 78%,#FAF8F4 97%);"></div>
             <div class="safe-top">
               <span style="font-size:11.5px;color:${L.ink};letter-spacing:0.18em;opacity:0.9;">宝安前海</span>
@@ -1630,18 +1680,23 @@
       else body = viewBenefits();
 
       const hasTab = topLevelTabs.includes(screenId);
-      const motes = (!isBoard && state.skin === 'p3' && screenId === 'home')
+      const motes = (state.skin === 'p3' && screenId === 'home')
         ? '<canvas id="cv-motes" width="375" height="792" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:22;"></canvas>'
         : '';
 
       const ctrlSheet = (!isBoard && state.sheet && state.sheet.type === 'demoCtrl') ? renderMobileCtrlSheet() : '';
+      const darkStatus = (screenId === 'activity') || (screenId === 'home' && state.skin !== 'p3');
 
       return `
-        <div class="phone-frame ${isBoard ? 'board-card' : ''} skin-${state.skin}">
-          ${body}
-          ${motes}
-          ${hasTab ? renderTabBar(screenId) : ''}
-          ${ctrlSheet}
+        <div class="device-shell">
+          <div class="phone-frame skin-${state.skin}">
+            <div class="dynamic-island"></div>
+            <div class="desk-status f-num" style="color:${darkStatus ? '#FAF7F2' : '#181614'};"><span>14:11</span><span>5G</span></div>
+            ${body}
+            ${motes}
+            ${hasTab ? renderTabBar(screenId) : ''}
+            ${ctrlSheet}
+          </div>
         </div>`;
     }
 
@@ -1772,14 +1827,17 @@
       });
     }
     function advanceP3(target) {
-      if (state.skin !== 'p3' || state.screen !== 'home' || state.mode === 'board') return;
+      if (state.skin !== 'p3') return;
+      if (state.mode === 'single' && state.screen !== 'home') return;
       const next = target !== undefined ? target : (state.p3Slide + 1) % P3_SLIDES.length;
       if (next === state.p3Slide) return;
       state.p3Prev = state.p3Slide;
       state.p3Slide = next;
       syncP3Slides();
     }
-    setInterval(() => { if (state.p3Auto && state.skin === 'p3' && state.screen === 'home' && !state.sheet) advanceP3(); }, 3400);
+    setInterval(() => {
+      if (state.p3Auto && state.skin === 'p3' && !state.sheet && (state.mode === 'board' || state.screen === 'home')) advanceP3();
+    }, 3400);
 
     setInterval(() => {
       state.qrSeconds -= 1;
@@ -1850,7 +1908,9 @@
 
     function loop() {
       const t = performance.now() / 1000;
-      drawHero(document.getElementById('cv-hero-main'), LANDS[state.landIdx], t);
+      const L = LANDS[state.landIdx];
+      drawHero(document.getElementById('cv-hero-main'), L, t);
+      drawHero(document.getElementById('cv-hero-b_home'), L, t);
       drawMotes(document.getElementById('cv-motes'), t);
       requestAnimationFrame(loop);
     }
