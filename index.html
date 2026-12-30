@@ -86,8 +86,9 @@
     .stage-single {
       max-width: 1320px;
       margin: 0 auto;
-      padding: 24px 20px 40px;
+      padding: 24px 16px 44px;
       display: flex;
+      flex-wrap: wrap;
       align-items: flex-start;
       justify-content: center;
       gap: 28px;
@@ -95,9 +96,9 @@
     .stage-board {
       max-width: 1560px;
       margin: 0 auto;
-      padding: 24px 20px 56px;
+      padding: 24px 16px 56px;
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(410px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 405px), 1fr));
       gap: 24px;
       justify-items: center;
     }
@@ -213,8 +214,8 @@
 
     .mobile-ctrl-fab { display: none; }
 
-    /* ================= 真机模式（<= 767px）：彻底隐藏桌面壳与假手机框，满屏 100dvh 零黑边零色差！ ================= */
-    @media (max-width: 767px) {
+    /* ================= 仅在真实手机触屏（<= 520px 且 pointer: coarse）剥离桌面壳进入满屏；电脑窄侧栏始终保留钛金属手机框！ ================= */
+    @media (max-width: 520px) and (pointer: coarse) {
       .desk-header, .desk-sidebar, .dynamic-island, .desk-status { display: none !important; }
       .stage-single, .stage-board {
         padding: 0 !important;
@@ -754,13 +755,17 @@
       renderAll();
     }
 
+    function isRealMobile() {
+      return window.matchMedia && window.matchMedia('(max-width: 520px) and (pointer: coarse)').matches;
+    }
+
     // 动态同步 iOS Safari 顶栏/底栏颜色，彻底消除灰米色断层！
     function syncSystemThemeColor() {
       const map = { p3: '#FFFFFF', p2: '#F2EEE7', p1: '#FAF8F4' };
       const c = map[state.skin] || '#FFFFFF';
       const m = document.getElementById('meta-theme');
       if (m) m.setAttribute('content', c);
-      if (window.innerWidth <= 767) {
+      if (isRealMobile()) {
         document.documentElement.style.backgroundColor = c;
         document.body.style.backgroundColor = c;
       } else {
@@ -1754,7 +1759,7 @@
       document.querySelectorAll('#bar-persona button').forEach((b) => b.classList.toggle('on', b.dataset.persona === state.persona));
 
       const root = document.getElementById('root');
-      if (state.mode === 'board' && window.innerWidth > 767) {
+      if (state.mode === 'board' && !isRealMobile()) {
         root.innerHTML = `
           <div class="stage-board">
             ${SCREENS.map((s) => `
